@@ -1,0 +1,31 @@
+# B8 smoke tests against the deployment from tag final-release (~/Development/cw-deploy)
+
+# Persistent volumes
+$ docker volume ls | grep ds_
+local     ds_minio-data
+local     ds_yb1-data
+local     ds_yb2-data
+local     ds_yb3-data
+
+# Wallet data from earlier runs is still present after down/up from the new checkout
+$ curl http://localhost:8000/accounts
+[{"account_id":"89653b9c-07c6-47df-b34d-522758207367","owner_name":"Alice-CWFB-PLAXINSTAVR07-RUN01","balance":"225.00"},{"account_id":"3f6afe5e-dc48-43b8-8573-80e87399c8bc","owner_name":"Bob-CWFB-PLAXINSTAVR07-RUN01","balance":"875.00"},{"account_id":"dd0abe59-d81c-412a-91bd-c258d90d109b","owner_name":"Poor-CWFB-PLAXINSTAVR07-RUN01","balance":"20.00"},{"account_id":"5dac27af-8f75-4153-8ebb-787465528a49","owner_name":"Receiver1-CWFB-PLAXINSTAVR07-RUN01","balance":"0.00"},{"account_id":"85011a51-fd67-4bfc-983f-de96a7e32fe7","owner_name":"Receiver2-CWFB-PLAXINSTAVR07-RUN01","balance":"80.00"}, ... 6 accounts created by the integration tests ...]
+# Note: Alice + Bob = 1100.00, the same as their starting total (1000 + 100). Alice's balance also includes
+# two 200-request load runs that were suspended by the shell during B6 (tty input) and ran later; all are 1.00 transfers.
+
+# Smoke transfer
+$ curl -X POST http://localhost:8000/transfers -H "Idempotency-Key: smoke-$RUN_ID-001" ... amount 1.00
+{"transfer_id":"ada06341-4e00-4927-abf6-f1afb58c712a","run_id":"CWFB-PLAXINSTAVR07-RUN01","idempotency_key":"smoke-CWFB-PLAXINSTAVR07-RUN01-001","from_account":"89653b9c-07c6-47df-b34d-522758207367","to_account":"3f6afe5e-dc48-43b8-8573-80e87399c8bc","amount":"1.00","status":"RECEIPT_PENDING","receipt":{"file_id":"5e87a94b-9b92-411d-8cd6-22515e3284ab","original_name":"receipt-ada06341-4e00-4927-abf6-f1afb58c712a.json","file_kind":"RECEIPT","status":"PENDING"}}
+
+# Receipt backup
+$ curl "http://localhost:8000/files/5e87a94b-9b92-411d-8cd6-22515e3284ab"
+{"file":{"file_id":"5e87a94b-9b92-411d-8cd6-22515e3284ab","run_id":"CWFB-PLAXINSTAVR07-RUN01","owner_name":"wallet-service","original_name":"receipt-ada06341-4e00-4927-abf6-f1afb58c712a.json","file_kind":"RECEIPT","transfer_id":"ada06341-4e00-4927-abf6-f1afb58c712a","sha256":"644a053e4fe9fee5d1462b325e0c4b94b6a3aaf7522bc6c425d42421866b138a","size_bytes":500,"status":"BACKED_UP"},"backup_job":{"status":"VERIFIED","worker_id":"worker-1","attempts":1,"last_error":null}}
+
+# Loss + restore
+$ docker compose exec -T api python scripts/simulate_loss.py "originals/$RUN_ID/receipts/ada06341-4e00-4927-abf6-f1afb58c712a.json"
+Deleted original object for the recovery exercise: originals/CWFB-PLAXINSTAVR07-RUN01/receipts/ada06341-4e00-4927-abf6-f1afb58c712a.json
+$ curl -X POST "http://localhost:8000/files/$SMOKE_FILE/restore"
+{"file_id":"5e87a94b-9b92-411d-8cd6-22515e3284ab","status":"RESTORED","restored_key":"restored/CWFB-PLAXINSTAVR07-RUN01/5e87a94b-9b92-411d-8cd6-22515e3284ab/receipt-ada06341-4e00-4927-abf6-f1afb58c712a.json","sha256":"644a053e4fe9fee5d1462b325e0c4b94b6a3aaf7522bc6c425d42421866b138a"}
+$ curl -s .../download/backup | shasum -a 256 && curl -s .../download/restored | shasum -a 256
+644a053e4fe9fee5d1462b325e0c4b94b6a3aaf7522bc6c425d42421866b138a  -
+644a053e4fe9fee5d1462b325e0c4b94b6a3aaf7522bc6c425d42421866b138a  -

@@ -1,0 +1,19 @@
+Student name / student ID: Stavr Plaxin / ________
+RUN_ID: CWFB-PLAXINSTAVR07-RUN01
+Git repository: https://github.com/CrazyFatBoi2005/DS_endterm
+Final commit hash: 0aa7dfca638d7ec50c4fb4de45e2c5936eaaf770 (tag final-release)
+Endterm tag: endterm-pre-defense (72254980af48965749321df8653ab55355063513)
+Host machine (OS, CPU, RAM): macOS 26.6.2, Apple M5 Pro, 24 GB RAM
+Docker / Docker Compose version: Docker Engine 29.9.3 / Docker Compose 5.7.1
+MinIO endpoint (local run: http://localhost:9000): http://localhost:9000 (containers use http://minio:9000)
+S3 bucket name (mask the middle if required): cwfb-****-run01
+Test start/end time with timezone: 2026-12-20 ~19:00 UTC - 2026-12-20 19:47 UTC
+Integration test result: 6 passed (evidence/B7-pytest-passed.txt). First run 5 passed / 1 failed because an idempotent replay answered 201 instead of 200; fixed in app/main.py (evidence/B7-pytest-run1-failed.txt).
+Worker-recovery test result: worker-1 claimed job 1697e7bc (RUNNING, attempts 1) and was stopped; after the 15 s lease expired worker-2 reclaimed it (attempts 2) and finished VERIFIED (evidence/B5-lease-recovery.txt).
+DB-node failure test result: yb2 down under 200-transfer load: 0 errors, p95 1042 ms, leaders moved 14/13/13 -> 20/0/20. yb2+yb3 down: transfer returned HTTP 500 and was not committed. After recovery: health ok, total balance 1200.00 before and after, 0 unbalanced transfers (evidence/B6-*, B7-reconciliation.txt).
+Load-test result summary: 50 requests x 1.00 each. Concurrency 1: 9.21 req/s, p95 118 ms. Concurrency 5: 27.45 req/s, p95 219 ms. Concurrency 10: 23.61 req/s, p95 717 ms. 0 errors at every level (evidence/B9-load-results.txt).
+Known limitations: all three DB nodes run on one Docker host, so host loss is a single point of failure; RF3 tolerates one node failure, not two; the DB commit and the S3 receipt upload are not atomic (the receipt is generated afterwards by a worker, deterministically); workers start before YugabyteDB is ready and crash-restart a few times; new yb2/yb3 volumes needed a one-time chown to the yugabyte user; Docker volumes are not a backup.
+Local deployment record (complete this part when you finish B8):
+Docker Compose project name: ds (COMPOSE_PROJECT_NAME=ds, deployed from a clean clone of tag final-release in ~/Development/cw-deploy)
+Deployment smoke-test results (health, transfer, restore): health ok with RUN_ID; transfer ada06341 201 Created; receipt BACKED_UP / job VERIFIED; original deleted, restored, backup and restored SHA-256 both 644a053e...138a (evidence/B8-smoke-tests.txt).
+Redeploy result (data survived the restart): yes. docker compose --profile cluster down (volumes kept), then up -d from the new checkout; all accounts and files from earlier runs were still present (evidence/B8-smoke-tests.txt).
