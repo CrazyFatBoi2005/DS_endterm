@@ -1,4 +1,4 @@
-Student name / student ID: Stavr Plaxin / ________
+Student name / student ID: Stavr Plaxin / S23067801
 RUN_ID: CWFB-PLAXINSTAVR07-RUN01
 Git repository: https://github.com/CrazyFatBoi2005/DS_endterm
 Final commit hash: 0aa7dfca638d7ec50c4fb4de45e2c5936eaaf770 (tag final-release)
