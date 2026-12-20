@@ -1,0 +1,8 @@
+# After fixing idempotent replay status (app/main.py: replay returns 200, first request 201)
+$ docker compose --profile cluster up -d --build api
+$ docker compose exec api pytest -q tests/test_integration.py
+......                                                                   [100%]
+=============================== warnings summary ===============================
+tests/test_integration.py::test_upload_backup_loss_and_restore
+  botocore/auth.py:422: DeprecationWarning: datetime.datetime.utcnow() is deprecated ...
+6 passed, 2 warnings in 3.99s

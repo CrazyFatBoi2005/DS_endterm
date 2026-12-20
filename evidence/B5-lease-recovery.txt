@@ -1,0 +1,26 @@
+# B5 lease recovery. Settings: WORKER_DELAY_SECONDS=10, LEASE_SECONDS=15.
+# worker-2 stopped before upload so worker-1 deterministically claims the job; then worker-2 started, worker-1 killed.
+$ docker compose stop backup-worker-2 && docker compose start backup-worker-1
+$ curl -X POST 'http://localhost:8000/files?owner_name=lease-test' -F 'file=@evidence/B5-lease-test.txt'
+{"file_id":"fc7de5bb-0479-48df-9dc7-dd4610b0f7f4","sha256":"62e99148e1793d32d3b6928024132f8effbb10f33fa7107691ea6c0749dde416","status":"UPLOADED","run_id":"CWFB-PLAXINSTAVR07-RUN01"}
+
+# 1) worker-1 claimed the job
+                job_id                |  status  | worker_id | attempts |          lease_until
+--------------------------------------+----------+-----------+----------+-------------------------------
+ 1697e7bc-e1ab-4c44-9352-5ef6eb027b6c | RUNNING  | worker-1  |        1 | 2026-12-20 19:11:57.124831+00
+
+# 2) worker-2 started, worker-1 stopped mid-job
+$ docker compose start backup-worker-2 && docker compose stop backup-worker-1
+ ✔ Container ds-backup-worker-2-1 Started
+ ✔ Container ds-backup-worker-1-1 Stopped
+ 1697e7bc-e1ab-4c44-9352-5ef6eb027b6c | RUNNING  | worker-1  |        1 | 2026-12-20 19:11:57.124831+00   # lease not yet expired
+
+# 3) after lease expiry (19:12:07 UTC) worker-2 reclaimed the stale job
+ 1697e7bc-e1ab-4c44-9352-5ef6eb027b6c | RUNNING  | worker-2  |        2 | 2026-12-20 19:12:12.935152+00
+
+# 4) worker-2 completed it
+ 1697e7bc-e1ab-4c44-9352-5ef6eb027b6c | VERIFIED | worker-2  |        2 |
+
+$ docker compose logs --tail=30 backup-worker-2
+backup-worker-2-1  | 2026-12-20 19:11:43,088 INFO starting worker=worker-2 run=CWFB-PLAXINSTAVR07-RUN01
+backup-worker-2-1  | 2026-12-20 19:12:08,063 INFO backup verified file=fc7de5bb-0479-48df-9dc7-dd4610b0f7f4 attempts=2

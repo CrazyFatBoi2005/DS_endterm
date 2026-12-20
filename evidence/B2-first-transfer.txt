@@ -1,0 +1,6 @@
+$ export PAYMENT_KEY="pay-$RUN_ID-001"
+$ curl -X POST http://localhost:8000/transfers -H "Idempotency-Key: $PAYMENT_KEY" ... amount 25.00
+{"transfer_id":"c3dffe74-27b0-4d9a-b0d1-99068d978304","run_id":"CWFB-PLAXINSTAVR07-RUN01","idempotency_key":"pay-CWFB-PLAXINSTAVR07-RUN01-001","from_account":"89653b9c-07c6-47df-b34d-522758207367","to_account":"3f6afe5e-dc48-43b8-8573-80e87399c8bc","amount":"25.00","status":"RECEIPT_PENDING","receipt":{"file_id":"f5183475-3445-4313-9c43-34098c7b0449","run_id":"CWFB-PLAXINSTAVR07-RUN01","owner_name":"wallet-service","original_name":"receipt-c3dffe74-27b0-4d9a-b0d1-99068d978304.json","file_kind":"RECEIPT","transfer_id":"c3dffe74-27b0-4d9a-b0d1-99068d978304","sha256":null,"size_bytes":null,"status":"PENDING"}}
+
+$ curl http://localhost:8000/accounts
+[{"account_id":"89653b9c-07c6-47df-b34d-522758207367","owner_name":"Alice-CWFB-PLAXINSTAVR07-RUN01","balance":"975.00"},{"account_id":"3f6afe5e-dc48-43b8-8573-80e87399c8bc","owner_name":"Bob-CWFB-PLAXINSTAVR07-RUN01","balance":"125.00"}]

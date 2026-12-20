@@ -1,0 +1,19 @@
+# B6 test 1: one DB node down under load
+# Workload: 200 transfers x 1.00 Alice -> Bob, concurrency 5 (spec example uses 50; 200 used so load overlaps the failure)
+$ export API_URL=http://localhost:8000 REQUEST_COUNT=200 CONCURRENCY=5
+$ docker compose exec -T ... api python scripts/load_transfers.py < /dev/null & sleep 2 && date -u && docker compose stop yb2 && date -u && wait
+Sun Dec 20 19:19:57 UTC 2026
+[+] stop 1/1
+ ✔ Container ds-yb2-1 Stopped
+Sun Dec 20 19:20:00 UTC 2026
+{'requests': 200, 'concurrency': 5, 'seconds': 22.98, 'requests_per_second': 8.7, 'median_ms': 169.55, 'p95_ms': 1042.46, 'errors': 0}
+# Result: 0 errors with yb2 down; p95 latency rose to ~1 s while tablet leaders on yb2 were re-elected on yb1/yb3.
+
+# Membership after yb2 stopped (queried through yb1)
+$ SELECT host,port,node_type FROM yb_servers() ORDER BY host;
+ host | port | node_type
+------+------+-----------
+ yb1  | 5433 | primary
+ yb3  | 5433 | primary
+(2 rows)
+# UI (evidence/B6-ui-nodes-yb2-down.png): leaders before 14/13/13 -> after yb1=20, yb2=0, yb3=20

@@ -1,0 +1,5 @@
+# Total balance BEFORE failure experiments (1000 Alice + 100 Bob + 100 Poor)
+$ SELECT run_id,sum(balance) AS total_balance FROM accounts GROUP BY run_id;
+          run_id          | total_balance
+--------------------------+---------------
+ CWFB-PLAXINSTAVR07-RUN01 |       1200.00

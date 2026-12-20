@@ -1,0 +1,4 @@
+$ curl -X POST http://localhost:8000/accounts ... Alice
+{"account_id":"89653b9c-07c6-47df-b34d-522758207367","owner_name":"Alice-CWFB-PLAXINSTAVR07-RUN01","balance":"1000.00","run_id":"CWFB-PLAXINSTAVR07-RUN01"}
+$ curl -X POST http://localhost:8000/accounts ... Bob
+{"account_id":"3f6afe5e-dc48-43b8-8573-80e87399c8bc","owner_name":"Bob-CWFB-PLAXINSTAVR07-RUN01","balance":"100.00","run_id":"CWFB-PLAXINSTAVR07-RUN01"}

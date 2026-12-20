@@ -1,0 +1,19 @@
+{
+  "amount": "25.00",
+  "from_account": "89653b9c-07c6-47df-b34d-522758207367",
+  "ledger": [
+    {
+      "account_id": "3f6afe5e-dc48-43b8-8573-80e87399c8bc",
+      "amount": "25.00",
+      "direction": "CREDIT"
+    },
+    {
+      "account_id": "89653b9c-07c6-47df-b34d-522758207367",
+      "amount": "25.00",
+      "direction": "DEBIT"
+    }
+  ],
+  "run_id": "CWFB-PLAXINSTAVR07-RUN01",
+  "to_account": "3f6afe5e-dc48-43b8-8573-80e87399c8bc",
+  "transfer_id": "c3dffe74-27b0-4d9a-b0d1-99068d978304"
+}

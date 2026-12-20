@@ -1,0 +1,7 @@
+$ docker compose exec api pytest -q tests/test_integration.py
+.F....
+FAILED tests/test_integration.py::test_wallet_transfer_and_idempotency - assert (201 == 201 and 201 == 200)
+1 failed, 5 passed, 2 warnings in 3.94s
+# Cause: the reference POST /transfers handler is declared with status_code=201 and returns the existing
+# transfer on an idempotent replay without changing the status, so a replay also answers 201.
+# The test expects 201 for the first request and 200 for the replay. The transfer_id was the same (no double charge).

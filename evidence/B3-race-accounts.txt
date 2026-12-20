@@ -1,0 +1,3 @@
+{"account_id":"dd0abe59-d81c-412a-91bd-c258d90d109b","owner_name":"Poor-CWFB-PLAXINSTAVR07-RUN01","balance":"100.00","run_id":"CWFB-PLAXINSTAVR07-RUN01"}
+{"account_id":"5dac27af-8f75-4153-8ebb-787465528a49","owner_name":"Receiver1-CWFB-PLAXINSTAVR07-RUN01","balance":"0.00","run_id":"CWFB-PLAXINSTAVR07-RUN01"}
+{"account_id":"85011a51-fd67-4bfc-983f-de96a7e32fe7","owner_name":"Receiver2-CWFB-PLAXINSTAVR07-RUN01","balance":"0.00","run_id":"CWFB-PLAXINSTAVR07-RUN01"}

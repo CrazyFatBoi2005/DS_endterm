@@ -1,0 +1,7 @@
+# Poor account (100.00) sends 80.00 twice concurrently with different keys (race-A, race-B)
+$ curl ... race-A-$RUN_ID  Poor -> Receiver1 80.00  &  curl ... race-B-$RUN_ID  Poor -> Receiver2 80.00  & wait
+{"detail":"Insufficient balance"} HTTP 409
+{"transfer_id":"6a504a6f-61d0-4d19-8ae0-942861e827c6","run_id":"CWFB-PLAXINSTAVR07-RUN01","idempotency_key":"race-B-CWFB-PLAXINSTAVR07-RUN01","from_account":"dd0abe59-d81c-412a-91bd-c258d90d109b","to_account":"85011a51-fd67-4bfc-983f-de96a7e32fe7","amount":"80.00","status":"RECEIPT_PENDING","receipt":{"file_id":"22c7f1c2-18fe-4e63-b2d1-1843a93b72fc","run_id":"CWFB-PLAXINSTAVR07-RUN01","owner_name":"wallet-service","original_name":"receipt-6a504a6f-61d0-4d19-8ae0-942861e827c6.json","file_kind":"RECEIPT","transfer_id":"6a504a6f-61d0-4d19-8ae0-942861e827c6","sha256":null,"size_bytes":null,"status":"PENDING"}} HTTP 201
+
+$ curl http://localhost:8000/accounts   # Poor 20.00 (not -60), Receiver1 0.00, Receiver2 80.00
+[{"account_id":"89653b9c-07c6-47df-b34d-522758207367","owner_name":"Alice-CWFB-PLAXINSTAVR07-RUN01","balance":"975.00"},{"account_id":"3f6afe5e-dc48-43b8-8573-80e87399c8bc","owner_name":"Bob-CWFB-PLAXINSTAVR07-RUN01","balance":"125.00"},{"account_id":"dd0abe59-d81c-412a-91bd-c258d90d109b","owner_name":"Poor-CWFB-PLAXINSTAVR07-RUN01","balance":"20.00"},{"account_id":"5dac27af-8f75-4153-8ebb-787465528a49","owner_name":"Receiver1-CWFB-PLAXINSTAVR07-RUN01","balance":"0.00"},{"account_id":"85011a51-fd67-4bfc-983f-de96a7e32fe7","owner_name":"Receiver2-CWFB-PLAXINSTAVR07-RUN01","balance":"80.00"}]

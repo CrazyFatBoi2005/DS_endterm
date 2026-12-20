@@ -1,0 +1,9 @@
+# B7 reconciliation (after all B6 failure tests)
+$ SELECT run_id,sum(balance) AS total_balance FROM accounts GROUP BY run_id;
+ CWFB-PLAXINSTAVR07-RUN01 |       1200.00      # same as before failures (evidence/B6-total-before.txt)
+
+# Transfers that do NOT have exactly 1 DEBIT + 1 CREDIT with net 0:
+$ SELECT t.transfer_id,count(*) AS entries, ... HAVING count(*)<>2 OR ... <>0;
+ transfer_id | entries | debits | credits | net
+-------------+---------+--------+---------+-----
+(0 rows)

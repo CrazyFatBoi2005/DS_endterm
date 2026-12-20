@@ -1,0 +1,18 @@
+# B6 test 2: two DB nodes down (RF3 majority lost)
+# Official run (after yb2 was started again and the cluster had recovered for ~4 minutes):
+$ date -u && docker compose stop yb2 yb3 && date -u
+Sun Dec 20 19:26:44 UTC 2026
+ ✔ Container ds-yb3-1 Stopped
+ ✔ Container ds-yb2-1 Stopped
+Sun Dec 20 19:26:44 UTC 2026
+$ date -u; curl ... POST /transfers  Idempotency-Key: quorum-loss-$RUN_ID  amount 1.00 ; date -u
+Sun Dec 20 19:26:52 UTC 2026
+Internal Server Error HTTP 500
+Sun Dec 20 19:26:52 UTC 2026
+
+# Earlier attempt (yb2 had not been restarted after test 1, so only yb1 was alive):
+Sun Dec 20 19:21:58 UTC 2026  stop yb2 yb3
+Sun Dec 20 19:22:04 UTC 2026  POST /transfers -> Internal Server Error HTTP 500
+Sun Dec 20 19:22:30 UTC 2026  (request took ~26 s before failing)
+
+# Result: with only 1 of 3 nodes alive the write fails with an error; no fake success is returned.

@@ -1,0 +1,20 @@
+# B6 test 3: recovery after quorum loss
+$ docker compose start yb2 yb3
+ ✔ Container ds-yb3-1 Started
+ ✔ Container ds-yb2-1 Started
+$ curl http://localhost:8000/health
+{"status":"ok","run_id":"CWFB-PLAXINSTAVR07-RUN01"}
+
+# Total balance after all failure tests (before: 1200.00)
+$ SELECT run_id,sum(balance) AS total_balance FROM accounts GROUP BY run_id;
+          run_id          | total_balance
+--------------------------+---------------
+ CWFB-PLAXINSTAVR07-RUN01 |       1200.00
+(1 row)
+
+# The transfer attempted during quorum loss was not committed
+$ SELECT transfer_id,status FROM transfers WHERE idempotency_key LIKE 'quorum-loss-%';
+ transfer_id | status
+-------------+--------
+(0 rows)
+# UI after recovery (evidence/B6-ui-nodes-recovered.png): 3/3 healthy, leaders yb1=19 yb2=10 yb3=11; yb2 total 27/40 while it re-syncs replicas
